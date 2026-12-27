@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 
 /* ---------------- Toast ---------------- */
@@ -14,8 +14,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItems((prev) => [...prev, { id, kind, message }]);
     setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), 4800);
   }, []);
+  const value = useMemo(() => ({ toast }), [toast]);
   return (
-    <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={value}>
       {children}
       <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)]" role="status" aria-live="polite">
         {items.map((t) => (

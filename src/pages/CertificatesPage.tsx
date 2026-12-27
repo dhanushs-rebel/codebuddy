@@ -143,7 +143,7 @@ export function CertificatesPage() {
     await load();
   };
 
-  if (loading) return <Spinner label="Opening your certificate vault…" />;
+  if (loading) return <Spinner label="Opening your certificate vault..." />;
 
   return (
     <div className="space-y-6 animate-floatIn">
