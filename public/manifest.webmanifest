@@ -1,0 +1,9 @@
+{
+  "name": "CodeBuddy — Digital Coding Notebook",
+  "short_name": "CodeBuddy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7ef",
+  "theme_color": "#faf7ef",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
