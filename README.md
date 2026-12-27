@@ -53,3 +53,4 @@ Server-only (Supabase Edge Function secrets — **never** put in frontend `.env`
 - Automatic sync (every 30 minutes) is available for LeetCode (`submitStatsGlobal` + `userCalendar`), Codeforces (accepted submissions), CodeChef (problems solved, contests participated, rank), and GeeksforGeeks (problems solved, coding score). All other platforms use verified manual logging.
 - No email notifications, no Take a Break / 2048 game, no online compiler or practice arena.
 - Email verification is currently disabled in this Supabase project because Supabase's built-in email provider is capped at 2 emails/hour project-wide (`over_email_send_rate_limit`). To re-enable **Confirm email**, first configure custom SMTP in Dashboard → Authentication → Emails → SMTP Settings, then raise the email limit under Authentication → Rate Limits.
+
