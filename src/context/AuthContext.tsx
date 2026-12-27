@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { requireSupabase, supabase } from '../lib/supabase';
 import { LOCAL_TIMEZONE } from '../lib/date';
@@ -30,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [needsEmailVerification, setNeedsEmailVerification] = useState(false);
   const { setTheme } = useTheme();
+  const profileThemeRef = useRef<string | null>(null);
 
   const loadProfile = useCallback(async (userId: string) => {
     const client = requireSupabase();
@@ -38,7 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data) {
       const p = data as Profile;
       setProfile(p);
-      if (p.theme === 'light' || p.theme === 'dark') setTheme(p.theme);
+      // Only apply the profile's theme when it actually changes (or on first load),
+      // so a local toggle isn't overwritten by unrelated profile refreshes.
+      if ((p.theme === 'light' || p.theme === 'dark') && profileThemeRef.current !== p.theme) {
+        profileThemeRef.current = p.theme;
+        setTheme(p.theme);
+      }
     }
   }, [setTheme]);
 
@@ -127,7 +133,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .single();
     if (error) throw error;
     setProfile(data as Profile);
-    if (updates.theme) setTheme(updates.theme);
+    if (updates.theme && (updates.theme === 'light' || updates.theme === 'dark')) {
+      profileThemeRef.current = updates.theme;
+      setTheme(updates.theme);
+    }
   };
 
   const uploadAvatar = async (file: File): Promise<string> => {
