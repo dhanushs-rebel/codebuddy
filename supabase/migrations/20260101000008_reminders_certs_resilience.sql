@@ -18,6 +18,8 @@ create table if not exists public.reminder_prechecks (
   primary key (user_id, local_date)
 );
 
+grant all on public.reminder_prechecks to service_role;
+
 alter table public.reminder_prechecks enable row level security;
 
 alter table public.certificates
@@ -36,6 +38,9 @@ create table if not exists public.certificate_files (
 );
 
 create index if not exists certificate_files_user_idx on public.certificate_files (user_id);
+
+grant all on public.certificate_files to service_role;
+grant select, insert, update, delete on public.certificate_files to authenticated;
 
 alter table public.certificate_files enable row level security;
 

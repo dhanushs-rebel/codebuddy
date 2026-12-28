@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data: row, error } = await admin.from("certificate_files")
-      .select("content_base64, file_type, file_name")
+      .select("content_base64, file_type")
       .eq("file_path", filePath)
       .eq("user_id", userId)
       .maybeSingle();
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    const safeName = (fileName || row.file_name || "certificate").replace(/["\\\r\n]/g, "_");
+    const safeName = (fileName || "certificate").replace(/["\\\r\n]/g, "_");
     return new Response(bytes, {
       status: 200,
       headers: {
