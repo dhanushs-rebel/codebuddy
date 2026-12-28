@@ -4,6 +4,7 @@ import { ArrowRight, Award, BellRing, BookOpen, CheckCircle2, Circle, Flame, Plu
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { requireSupabase } from '../lib/supabase';
+import { useAutoSync } from '../lib/sync';
 import { addDays, formatTime12h, localDate, WEEKDAYS } from '../lib/date';
 import { CELEBRATION_MESSAGES, motivationalMessage } from '../lib/streaks';
 import { getPlatform } from '../lib/platforms';
@@ -107,6 +108,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (p: PageId) => void }) {
   }, [user, today, notifications]);
 
   useEffect(() => { void load(); }, [load]);
+  useAutoSync(load);
 
   const quickLogToday = async () => {
     if (!data?.connectedPlatforms.length) {

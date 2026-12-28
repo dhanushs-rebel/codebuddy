@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Bell, CheckCircle2, Clock, Globe2, Send, ShieldAlert, Smartphone } from 'lucide-react';
+import { Bell, CheckCircle2, Send, ShieldAlert, Smartphone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { requireSupabase } from '../lib/supabase';
 import { TIMEZONES, WEEKDAYS, formatTime12h, localDate } from '../lib/date';
@@ -169,7 +169,7 @@ export function ReminderSettingsPage() {
 
   return (
     <div className="space-y-6 animate-floatIn">
-      <SectionTitle title="Reminder Settings" subtitle="Gentle nudges only when you haven’t solved a problem — driven by real activity and server-side scheduling." />
+      <SectionTitle title="Reminder Settings" subtitle="Gentle nudges only when you haven’t solved a problem today." />
 
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-5">
         <form onSubmit={save} className="space-y-5">
@@ -305,18 +305,10 @@ export function ReminderSettingsPage() {
 
           <StickyNote className="text-lg">
             Today in <span className="font-body text-sm font-semibold">{prefs.timezone}</span> is {today}.<br />
-            Scheduled check: <span className="font-body text-sm font-semibold">{formatTime12h(prefs.reminder_time)}</span>.
+            Reminder time: <span className="font-body text-sm font-semibold">{formatTime12h(prefs.reminder_time)}</span>.
           </StickyNote>
         </div>
       </div>
-
-      <Sheet>
-        <p className="text-xs text-ink-soft dark:text-night-ink/70 flex items-start gap-2 leading-relaxed">
-          <Clock className="w-4 h-4 text-pencil-blue shrink-0 mt-0.5" />
-          Reminders are evaluated by a server-side scheduled job (every 15 minutes). At your local time, it checks real coding activity on your connected platforms; if you solved at least one problem, no reminder is sent. Duplicate daily reminders are prevented in the database.
-        </p>
-        <p className="text-xs text-ink-faint flex items-center gap-2 mt-2"><Globe2 className="w-4 h-4 shrink-0" /> Your local date: {today} · Browser permission: {permissionLabel[permission]} · Email notifications are never used.</p>
-      </Sheet>
     </div>
   );
 }

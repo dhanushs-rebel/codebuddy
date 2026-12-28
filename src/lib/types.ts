@@ -112,6 +112,7 @@ export interface Certificate {
   file_name: string;
   file_type: string;
   file_size: number;
+  storage_mode?: 'storage' | 'database';
   created_at: string;
   updated_at: string;
 }

@@ -8,6 +8,8 @@ type ConnectedPlatform = {
   platform_key: string;
   profile_handle: string | null;
   tracking_mode: string;
+  verified_calendar: Record<string, number> | null;
+  verified_total_solved: number | null;
 };
 
 type ReminderPref = { user_id: string; timezone: string };
@@ -198,6 +200,21 @@ async function syncLeetCode(
   const verifiedCurrentStreak = Number.isInteger(calendar?.streak) ? Number(calendar.streak) : null;
   const verifiedLongestStreak = Number.isInteger(calendar?.allTimeMaxStreak) ? Number(calendar.allTimeMaxStreak) : null;
 
+  const freshCalendar = Object.keys(calendarByDay).length > 0 ? calendarByDay : null;
+  // Fast path: if the official calendar and total did not change since the last sync,
+  // skip the per-day DB rebuild (keeps frequent polling cheap and snappy).
+  const unchanged =
+    JSON.stringify(platform.verified_calendar ?? null) === JSON.stringify(freshCalendar) &&
+    platform.verified_total_solved === verifiedTotalSolved;
+  if (unchanged) {
+    return {
+      ok: true,
+      unchanged: true,
+      message: `LeetCode (${username}) is up to date: ${verifiedTotalSolved ?? "?"} total solved.`,
+      attempted: 0,
+    };
+  }
+
   // Rebuild this platform's automatic activity from the official calendar so there is
   // exactly one row per active day (no double counting with recent submissions).
   const { error: deleteError } = await admin.from("coding_activities")
@@ -228,7 +245,7 @@ async function syncLeetCode(
     verified_active_days: verifiedActiveDays,
     verified_current_streak: verifiedCurrentStreak,
     verified_longest_streak: verifiedLongestStreak,
-    verified_calendar: Object.keys(calendarByDay).length > 0 ? calendarByDay : null,
+    verified_calendar: freshCalendar,
     verified_stats_at: new Date().toISOString(),
   }).eq("id", platform.id);
   if (updateError) throw updateError;
@@ -236,6 +253,7 @@ async function syncLeetCode(
   const streakText = verifiedLongestStreak !== null ? `, ${verifiedLongestStreak}-day longest streak` : "";
   return {
     ok: true,
+    unchanged: false,
     message: `Synced LeetCode (${username}): ${verifiedTotalSolved ?? "?"} total solved, ${activeDays.size} active days${streakText}.`,
     attempted: days.length,
   };
@@ -389,11 +407,30 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    let body: Record<string, unknown> = {};
+    try {
+      const parsed = await req.json();
+      if (parsed && typeof parsed === "object") body = parsed as Record<string, unknown>;
+    } catch {
+      body = {};
+    }
+    const platformKeys = Array.isArray(body.platforms)
+      ? body.platforms.filter((k): k is string => typeof k === "string")
+      : undefined;
+    const platformId = typeof body.platformId === "string" ? body.platformId : undefined;
+    const requestedUserIds = Array.isArray(body.user_ids)
+      ? body.user_ids.filter((id): id is string => typeof id === "string")
+      : typeof body.user_id === "string" ? [body.user_id] : undefined;
+
     let platformsQuery = admin
       .from("connected_platforms")
-      .select("id, user_id, platform_key, profile_handle, tracking_mode")
+      .select("id, user_id, platform_key, profile_handle, tracking_mode, verified_calendar, verified_total_solved")
       .eq("tracking_mode", "automatic");
+    // A logged-in user can only ever sync their own platforms.
     if (authedUserId) platformsQuery = platformsQuery.eq("user_id", authedUserId);
+    else if (requestedUserIds && requestedUserIds.length > 0) platformsQuery = platformsQuery.in("user_id", requestedUserIds);
+    if (platformKeys && platformKeys.length > 0) platformsQuery = platformsQuery.in("platform_key", platformKeys);
+    if (platformId) platformsQuery = platformsQuery.eq("id", platformId);
 
     const { data: platforms, error: platformsError } = await platformsQuery;
     if (platformsError) throw platformsError;
@@ -412,7 +449,7 @@ Deno.serve(async (req) => {
       const tz = tzByUser.get(platform.user_id) || "Asia/Kolkata";
       const handle = platform.profile_handle?.trim() ?? "";
       try {
-        let outcome: { ok: boolean; message: string; attempted?: number };
+        let outcome: { ok: boolean; message: string; attempted?: number; unchanged?: boolean };
         if (!handle) {
           outcome = { ok: false, message: "Missing profile handle; cannot auto-sync." };
         } else if (platform.platform_key === "codeforces") {
@@ -432,7 +469,7 @@ Deno.serve(async (req) => {
           last_sync_error: outcome.ok ? null : outcome.message,
         }).eq("id", platform.id);
 
-        if (outcome.ok) affectedUsers.add(platform.user_id);
+        if (outcome.ok && !outcome.unchanged) affectedUsers.add(platform.user_id);
         results.push({ platform_id: platform.id, platform_key: platform.platform_key, user_id: platform.user_id, ...outcome });
       } catch (err) {
         const message = formatError(err);

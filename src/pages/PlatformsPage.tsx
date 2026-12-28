@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Circle, ExternalLink, Link2, Plus, RefreshCw, Search, Trash2, Wrench } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { requireSupabase } from '../lib/supabase';
+import { useAutoSync } from '../lib/sync';
 import { PLATFORMS, getPlatform, type PlatformDefinition } from '../lib/platforms';
 import { localDate } from '../lib/date';
 import type { CodingActivity, ConnectedPlatform } from '../lib/types';
@@ -46,6 +47,7 @@ export function PlatformsPage() {
   }, [user, toast]);
 
   useEffect(() => { void load(); }, [load]);
+  useAutoSync(load);
 
   const openPicker = () => { setSearch(''); setPickerOpen(true); };
 
@@ -164,7 +166,7 @@ export function PlatformsPage() {
 
       <Sheet className="!pl-6">
         <p className="text-xs text-ink-soft dark:text-night-ink/70 leading-relaxed">
-          <strong>Tracking modes:</strong> <Badge color="green">automatic</Badge> uses official public profiles &amp; APIs (LeetCode, CodeChef, GeeksforGeeks, and Codeforces), synced every 30 minutes. <Badge color="neutral">manual</Badge> means you log your solved problems here yourself. Total solved, contests, rank, and score reflect your public profile; today’s status and streaks come only from real logged or verified activity — no estimates.
+          <strong>Tracking modes:</strong> <Badge color="green">automatic</Badge> uses official public profiles &amp; APIs (LeetCode, CodeChef, GeeksforGeeks, and Codeforces), refreshed automatically and whenever you open CodeBuddy. <Badge color="neutral">manual</Badge> means you log your solved problems here yourself. Total solved, contests, rank, and score reflect your public profile; today’s status and streaks come only from real logged or verified activity — no estimates.
         </p>
       </Sheet>
 
