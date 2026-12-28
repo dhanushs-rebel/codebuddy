@@ -47,7 +47,7 @@ export function PlatformsPage() {
   }, [user, toast]);
 
   useEffect(() => { void load(); }, [load]);
-  useAutoSync(load);
+  useAutoSync(load, ['leetcode']);
 
   const openPicker = () => { setSearch(''); setPickerOpen(true); };
 

@@ -108,7 +108,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (p: PageId) => void }) {
   }, [user, today, notifications]);
 
   useEffect(() => { void load(); }, [load]);
-  useAutoSync(load);
+  useAutoSync(load, ['leetcode']);
 
   const quickLogToday = async () => {
     if (!data?.connectedPlatforms.length) {
